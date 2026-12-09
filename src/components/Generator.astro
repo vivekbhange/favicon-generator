@@ -1,0 +1,224 @@
+---
+// The working part of every tool page: a source (image, text or emoji) and style options on the left,
+// live previews and the downloads on the right. Behaviour lives in src/scripts/app.js.
+import { EXTRA_ICO_SIZES } from '../lib/favicon.js';
+
+interface Props { focus: 'image' | 'text' | 'emoji' | 'ico' }
+const { focus } = Astro.props;
+const start = focus === 'ico' ? 'image' : focus;
+const tabs = [['image', 'Image'], ['text', 'Text'], ['emoji', 'Emoji']];
+const fonts = [
+  ['system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', 'Sans-serif (system)'],
+  ['Georgia, "Times New Roman", serif', 'Serif (Georgia)'],
+  ['ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif', 'Rounded'],
+  ['ui-monospace, Menlo, Consolas, "Courier New", monospace', 'Monospace'],
+  ['Arial, Helvetica, sans-serif', 'Arial'],
+  ['Verdana, Geneva, sans-serif', 'Verdana'],
+  ['"Trebuchet MS", sans-serif', 'Trebuchet MS'],
+  ['"Times New Roman", Times, serif', 'Times New Roman'],
+  ['Impact, "Arial Black", sans-serif', 'Impact'],
+  ['"Courier New", Courier, monospace', 'Courier New'],
+];
+// Emoji are user content here: each button is named for screen readers.
+const emoji = [
+  ['🚀', 'Rocket'], ['⭐', 'Star'], ['🔥', 'Fire'], ['💡', 'Light bulb'], ['✅', 'Check mark'], ['❤️', 'Red heart'],
+  ['🎨', 'Palette'], ['📚', 'Books'], ['🧠', 'Brain'], ['🌱', 'Seedling'], ['☕', 'Hot drink'], ['🎵', 'Musical note'],
+  ['📷', 'Camera'], ['🛠️', 'Hammer and wrench'], ['🐱', 'Cat face'], ['🐶', 'Dog face'], ['🍕', 'Pizza'], ['🌍', 'Globe'],
+  ['⚡', 'High voltage'], ['🎯', 'Target'], ['💬', 'Speech balloon'], ['🏠', 'House'], ['🔒', 'Lock'], ['😀', 'Grinning face'],
+];
+const primaryIco = focus === 'ico';
+---
+<section class="gen" data-gen data-focus={focus} data-start={start} aria-label="Favicon generator">
+  <div class="gen-in">
+    <div class="tabs" role="tablist" aria-label="Make the favicon from">
+      {tabs.map(([id, label]) => (
+        <button type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={id === start ? 'true' : 'false'} tabindex={id === start ? 0 : -1} data-tab={id}>{label}</button>
+      ))}
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-image" aria-labelledby="tab-image" data-panel="image" hidden={start !== 'image'}>
+      <div class="drop" data-drop>
+        <input id="file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,image/gif,image/avif,image/bmp" />
+        <label for="file" class="btn primary">Choose an image</label>
+        <p class="drop-hint">or drop it here, or paste. PNG, JPG, WebP or SVG. <strong>It stays on this device.</strong></p>
+      </div>
+      <p class="chosen" data-chosen>Showing an example logo. Choose your own image to replace it.</p>
+      <div class="field">
+        <label for="fit">Fit</label>
+        <select id="fit" data-opt="fit">
+          <option value="contain" selected>Fit: show the whole image</option>
+          <option value="cover">Fill: crop to a square</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-text" aria-labelledby="tab-text" data-panel="text" hidden={start !== 'text'}>
+      <div class="field">
+        <label for="text">Characters (1 to 3)</label>
+        <input id="text" type="text" value="A" maxlength="12" autocomplete="off" spellcheck="false" data-opt="text" aria-describedby="text-help" />
+        <small id="text-help">One or two letters read best at 16 pixels.</small>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="font">Font</label>
+          <select id="font" data-opt="font">{fonts.map(([v, l], i) => <option value={v} selected={i === 0}>{l}</option>)}</select>
+        </div>
+        <div class="field">
+          <label for="text-color">Text colour</label>
+          <input id="text-color" type="color" value="#ffffff" data-opt="textColor" />
+        </div>
+      </div>
+      <div class="check"><input id="bold" type="checkbox" checked data-opt="bold" /><label for="bold">Bold</label></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-emoji" aria-labelledby="tab-emoji" data-panel="emoji" hidden={start !== 'emoji'}>
+      <div class="field">
+        <label for="emoji">Emoji</label>
+        <input id="emoji" type="text" value="🚀" autocomplete="off" spellcheck="false" data-opt="emoji" aria-describedby="emoji-help" />
+        <small id="emoji-help">Type or paste any emoji, or pick one below. Emoji are drawn with your system's emoji font, so they look different on Windows, Apple and Android.</small>
+      </div>
+      <div class="emoji-grid" role="group" aria-label="Pick an emoji">
+        {emoji.map(([e, name]) => <button type="button" data-emoji={e} aria-label={name} title={name}>{e}</button>)}
+      </div>
+    </div>
+
+    <fieldset class="group">
+      <legend>Style</legend>
+      <div class="row2">
+        <div class="check"><input id="bg-on" type="checkbox" data-opt="bgOn" /><label for="bg-on">Background</label></div>
+        <div class="field inline"><label for="bg" class="sr-only">Background colour value</label><input id="bg" type="color" value="#c2410c" data-opt="bg" /></div>
+      </div>
+      <div class="field">
+        <span class="label" id="shape-label">Shape</span>
+        <div class="seg" role="radiogroup" aria-labelledby="shape-label">
+          <label><input type="radio" name="shape" value="square" data-opt="shape" /> Square</label>
+          <label><input type="radio" name="shape" value="rounded" data-opt="shape" checked /> Rounded</label>
+          <label><input type="radio" name="shape" value="circle" data-opt="shape" /> Circle</label>
+        </div>
+      </div>
+      <div class="field" data-when-shape="rounded">
+        <label for="radius">Corner radius: <output for="radius" data-out="radius">20%</output></label>
+        <input id="radius" type="range" min="0" max="50" step="1" value="20" data-opt="radius" />
+      </div>
+      <div class="field">
+        <label for="padding">Padding: <output for="padding" data-out="padding">8%</output></label>
+        <input id="padding" type="range" min="0" max="30" step="1" value="8" data-opt="padding" aria-describedby="padding-help" />
+        <small id="padding-help">Space around the image or text, on every icon except the maskable one.</small>
+      </div>
+      <div class="field">
+        <label for="mpad">Maskable icon padding: <output for="mpad" data-out="mpad">10%</output></label>
+        <input id="mpad" type="range" min="0" max="25" step="1" value="10" data-opt="mpad" aria-describedby="mpad-help" />
+        <small id="mpad-help">Android crops maskable icons to a circle, squircle or other shape. Keep the important part inside the dashed circle (the inner 80%).</small>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Your site</legend>
+      <div class="row2">
+        <div class="field"><label for="m-name">Site name</label><input id="m-name" type="text" value="My website" autocomplete="off" data-opt="name" /></div>
+        <div class="field"><label for="m-short">Short name</label><input id="m-short" type="text" value="Website" maxlength="20" autocomplete="off" data-opt="shortName" aria-describedby="m-short-help" /><small id="m-short-help">Shown under the home screen icon.</small></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="m-theme">Theme colour</label><input id="m-theme" type="color" value="#ffffff" data-opt="themeColor" /></div>
+        <div class="field"><label for="m-bg">Background colour</label><input id="m-bg" type="color" value="#ffffff" data-opt="bgColor" aria-describedby="m-bg-help" /></div>
+      </div>
+      <small id="m-bg-help" class="note">The manifest background colour also fills the Apple and maskable icons when the icon has no background colour, because those cannot be transparent.</small>
+      <div class="field"><label for="m-path">Icon folder on your site</label><input id="m-path" type="text" value="/" autocomplete="off" spellcheck="false" data-opt="path" aria-describedby="m-path-help" /><small id="m-path-help">Leave as / if the files go in the root folder.</small></div>
+    </fieldset>
+
+    <fieldset class={primaryIco ? 'group ico-sizes is-primary' : 'group ico-sizes'}>
+      <legend>Sizes in favicon.ico</legend>
+      <div class="ico-list">
+        <label><input type="checkbox" checked disabled /> 16</label>
+        <label><input type="checkbox" checked disabled /> 32</label>
+        <label><input type="checkbox" checked disabled /> 48</label>
+        {EXTRA_ICO_SIZES.map((s) => <label><input type="checkbox" value={s} data-opt="icoExtra" /> {s}</label>)}
+      </div>
+      <small class="note">16, 32 and 48 are always included. Add larger sizes for Windows desktop shortcuts.</small>
+    </fieldset>
+  </div>
+
+  <div class="gen-out">
+    <p class="status" data-status role="status" aria-live="polite"></p>
+
+    <section class="card" aria-labelledby="pv-h">
+      <h2 id="pv-h" class="card-h">Previews</h2>
+      <div class="pv-grid">
+        <figure class="pv pv-wide">
+          <div class="mock-browser m-light">
+            <div class="tabstrip"><div class="mtab on"><img data-pv="32" width="16" height="16" alt="Your favicon in a light browser tab" /><span data-pv-name>My website</span></div><div class="mtab"><i class="ghost-ico"></i><span>Another tab</span></div></div>
+            <div class="urlbar"><span>yoursite.com</span></div>
+          </div>
+          <figcaption>Browser tab, light</figcaption>
+        </figure>
+        <figure class="pv pv-wide">
+          <div class="mock-browser m-dark">
+            <div class="tabstrip"><div class="mtab on"><img data-pv="32" width="16" height="16" alt="Your favicon in a dark browser tab" /><span data-pv-name>My website</span></div><div class="mtab"><i class="ghost-ico"></i><span>Another tab</span></div></div>
+            <div class="urlbar"><span>yoursite.com</span></div>
+          </div>
+          <figcaption>Browser tab, dark</figcaption>
+        </figure>
+        <figure class="pv pv-wide">
+          <div class="mock-bookmarks">
+            <span class="bm"><img data-pv="32" width="16" height="16" alt="Your favicon on a bookmarks bar" /><span data-pv-name>My website</span></span>
+            <span class="bm"><i class="ghost-ico"></i>News</span>
+            <span class="bm"><i class="ghost-ico"></i>Mail</span>
+            <span class="bm"><i class="ghost-ico"></i>Docs</span>
+          </div>
+          <figcaption>Bookmarks bar</figcaption>
+        </figure>
+        <figure class="pv">
+          <div class="mock-phone ios">
+            <span class="app"><img data-pv="180" width="60" height="60" alt="Your apple-touch-icon on an iPhone home screen" /><span data-pv-short>Website</span></span>
+            <span class="app"><i></i><span>Photos</span></span>
+            <span class="app"><i></i><span>Notes</span></span>
+          </div>
+          <figcaption>iPhone home screen</figcaption>
+        </figure>
+        <figure class="pv">
+          <div class="mock-phone android">
+            <span class="app"><span class="crop"><img data-pv="mask" width="65" height="65" alt="Your maskable icon on an Android home screen, cropped to a circle" /></span><span data-pv-short>Website</span></span>
+            <span class="app"><i></i><span>Clock</span></span>
+            <span class="app"><i></i><span>Maps</span></span>
+          </div>
+          <figcaption>Android home screen</figcaption>
+        </figure>
+        <figure class="pv">
+          <div class="zoom-pair">
+            <span class="zoom"><img data-pv="16" width="96" height="96" alt="favicon-16x16.png enlarged six times to show each pixel" /><small>16 × 16</small></span>
+            <span class="zoom"><img data-pv="32" width="96" height="96" alt="favicon-32x32.png enlarged three times to show each pixel" /><small>32 × 32</small></span>
+          </div>
+          <figcaption>Pixel zoom: is it readable?</figcaption>
+        </figure>
+        <figure class="pv">
+          <div class="mask-set">
+            <span class="mask-safe"><img data-pv="mask" width="96" height="96" alt="Maskable icon with the 80% safe zone marked by a dashed circle" /><i aria-hidden="true"></i></span>
+            <span class="crop"><img data-pv="mask" width="60" height="60" alt="Maskable icon cropped to the smallest circle Android uses" /></span>
+            <span class="crop squircle"><img data-pv="mask" width="53" height="53" alt="Maskable icon cropped to a rounded square" /></span>
+          </div>
+          <figcaption>Maskable icon and its safe zone</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="dl-h">
+      <h2 id="dl-h" class="card-h">Download</h2>
+      <div class="dl-actions">
+        <button type="button" class={primaryIco ? 'btn' : 'btn primary'} data-act="zip" disabled>Download all (.zip)</button>
+        <button type="button" class={primaryIco ? 'btn primary' : 'btn'} data-act="ico" disabled>Download favicon.ico</button>
+      </div>
+      <ul class="files" data-files aria-label="Files in the set"></ul>
+      <div class="snippet">
+        <div class="snippet-head">
+          <h3 id="html-h">HTML for your page's &lt;head&gt;</h3>
+          <button type="button" class="btn small" data-act="copy" aria-describedby="html-h">Copy HTML</button>
+        </div>
+        <pre tabindex="0" aria-labelledby="html-h"><code data-html></code></pre>
+      </div>
+    </section>
+  </div>
+</section>
+
+<script>
+  import '../scripts/app.js';
+</script>

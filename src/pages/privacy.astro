@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+---
+<Base title={`Privacy | ${SITE.name}`} description="How Favicon Generator handles your images: icons are drawn in your browser, nothing is uploaded, and there is no tracking.">
+  <div class="narrow">
+    <header class="page-head"><h1>Privacy</h1><p class="lede">Short version: your image, text and icons never leave your device.</p></header>
+    <div class="prose">
+      <h2>Your images and text</h2>
+      <p>The generator runs inside your browser tab. When you choose an image, type text or pick an emoji, your browser draws every icon on your device, packs the .ico and .zip files in memory and saves them straight to your downloads. Nothing you choose or type is sent to this site or anyone else.</p>
+      <p>The site's security policy only lets the page connect to this site, and the generator makes no requests at all while you work, so your files could not be sent elsewhere even by mistake.</p>
+      <h2>Storage</h2>
+      <p>Nothing is saved between visits except your choice of light or dark theme, which is kept in this browser's local storage if you change it. Close the tab and your image and settings are gone.</p>
+      <h2>Cookies and tracking</h2>
+      <p>No accounts, no cookies, no advertising and no analytics. The site is hosted on Cloudflare, which keeps standard server logs (such as IP addresses and pages requested) to run and protect the service.</p>
+      <h2>Contact</h2>
+      <p>Made by <a href={SITE.authorUrl} rel="author">{SITE.author}</a>. Questions or problems: open an issue on <a href={`${SITE.repo}/issues`} rel="noopener">GitHub</a>.</p>
+    </div>
+  </div>
+</Base>

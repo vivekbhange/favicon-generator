@@ -1,0 +1,88 @@
+---
+// A short, static guide: which favicon files a website needs today, and the HTML to use.
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+import { buildHtml, buildManifest } from '../lib/favicon.js';
+
+const title = `Favicon Sizes in 2026: Which Files You Need | ${SITE.name}`;
+const description = 'The favicon files a modern website needs in 2026 (favicon.ico, favicon.svg, apple-touch-icon and two manifest icons), their sizes, and the exact HTML to paste.';
+const files = [
+  ['favicon.ico', '16, 32 and 48 px in one file', 'Older browsers, and tools that ask for /favicon.ico without reading your HTML: feed readers, some search results, link previews.'],
+  ['favicon.svg', 'Any size', 'Modern browsers. One file that stays sharp at every size and on high-density screens. Can switch colours for dark mode.'],
+  ['apple-touch-icon.png', '180 × 180 px', 'iPhone and iPad home screens, and some other apps. Needs a solid background: transparent areas turn black.'],
+  ['icon-192.png', '192 × 192 px', 'Android home screens and installed web apps, listed in the manifest.'],
+  ['icon-512.png', '512 × 512 px', 'Android splash screens and app stores for web apps, listed in the manifest.'],
+  ['icon-maskable-512.png', '512 × 512 px', 'Android launchers that crop icons into circles or other shapes. Keep the logo inside the centre 80%.'],
+  ['site.webmanifest', 'Text file', 'Tells Android and browsers your site name, colours and app icons.'],
+];
+const html = buildHtml({ hasSvg: true, themeColor: '#ffffff' });
+const manifest = buildManifest({ name: 'My website', shortName: 'Website', themeColor: '#ffffff', backgroundColor: '#ffffff' });
+const darkSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>
+    path { fill: #17171a; }
+    @media (prefers-color-scheme: dark) { path { fill: #ffffff; } }
+  </style>
+  <path d="..."/>
+</svg>`;
+const ld = [{ '@type': 'TechArticle', headline: 'Favicon sizes in 2026: which files you need', description, url: `${SITE.origin}/favicon-sizes/`, author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl }, dateModified: SITE.updated }];
+---
+<Base title={title} description={description} jsonLd={ld}>
+  <div class="narrow">
+    <header class="page-head">
+      <h1>Favicon sizes: which files you need in 2026</h1>
+      <p class="lede">Five image files and a manifest cover every browser and phone. Older advice lists twenty or more sizes; almost all of them are no longer used. Make the whole set in the <a href="/">favicon generator</a>.</p>
+    </header>
+    <div class="prose">
+      <h2>The short answer</h2>
+      <p>A modern website needs <code>favicon.ico</code>, <code>favicon.svg</code>, <code>apple-touch-icon.png</code> and two or three PNG icons listed in a <code>site.webmanifest</code>. Browsers pick the best one for each place they show your icon.</p>
+    </div>
+    <div class="table-wrap" role="region" aria-label="Favicon files" tabindex="0">
+      <table class="sizes">
+        <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Used by</th></tr></thead>
+        <tbody>{files.map(([f, s, u]) => <tr><th scope="row"><code>{f}</code></th><td>{s}</td><td>{u}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>The generator also gives you <code>favicon-16x16.png</code> and <code>favicon-32x32.png</code>. You only need to link them if you do not have an SVG favicon, or if a tool or platform asks for PNG files.</p>
+
+      <h2>The HTML to paste</h2>
+      <p>Put the files in your site's root folder and add these tags inside <code>&lt;head&gt;</code> on every page:</p>
+    </div>
+    <pre class="code-block" tabindex="0"><code>{html}</code></pre>
+    <div class="prose">
+      <p>The <code>sizes="32x32"</code> on the .ico line matters: without it, some versions of Chrome choose the .ico over the SVG.</p>
+
+      <h2>The manifest</h2>
+      <p><code>site.webmanifest</code> is a small JSON file. The <code>purpose: "maskable"</code> icon lets Android fill its icon shape edge to edge instead of shrinking your icon onto a white circle.</p>
+    </div>
+    <pre class="code-block" tabindex="0"><code>{manifest}</code></pre>
+    <div class="prose">
+      <h2>What you no longer need</h2>
+      <ul>
+        <li><strong>Lots of Apple sizes</strong> (57, 60, 72, 76, 114, 120, 144, 152 pixels). One 180 pixel icon is scaled down by iOS.</li>
+        <li><strong>Windows tile images</strong> and <code>browserconfig.xml</code>. Pinned sites in old Edge and Internet Explorer used them; nothing current does.</li>
+        <li><strong><code>mask-icon</code> for Safari pinned tabs.</strong> Safari now uses your normal favicon.</li>
+        <li><strong>Many PNG sizes</strong> (96, 128, 196 pixels and so on). The SVG and the manifest icons cover them.</li>
+      </ul>
+
+      <h2>Dark mode</h2>
+      <p>A dark logo can vanish on a dark browser tab. An SVG favicon can change colour with a media query inside the file, which no other format can do:</p>
+    </div>
+    <pre class="code-block" tabindex="0"><code>{darkSvg}</code></pre>
+    <div class="prose">
+      <p>If your icon has a solid background colour, it reads on both light and dark tabs without this. The generator's previews show your icon on both.</p>
+
+      <h2>Make it readable at 16 pixels</h2>
+      <ul>
+        <li>Use a simple mark: a letter, a symbol or the boldest part of your logo, not the full logo with words.</li>
+        <li>Keep padding small. Every pixel counts at 16 by 16.</li>
+        <li>Use strong contrast between the mark and the background.</li>
+        <li>Check the pixel zoom in the generator before you download.</li>
+      </ul>
+
+      <h2>Checking it worked</h2>
+      <p>Browsers cache favicons hard. After uploading, open <code>/favicon.ico</code> and <code>/favicon.svg</code> directly to check they load, then reload your page with the cache cleared or in a private window. If you change the icon later, rename the files or add a version to the links (for example <code>favicon.svg?v=2</code>).</p>
+      <p><a class="btn primary" href="/">Make your favicon set</a></p>
+    </div>
+  </div>
+</Base>
