@@ -361,3 +361,6 @@ details[open]::details-content { height: auto; }
 .prose li { margin-bottom: 6px; }
 .prose li strong { color: var(--ink); }
 .prose .btn { margin-top: 8px; }
+
+/* "More free tools" row: solid colours instead of opacity, so the small text meets WCAG contrast in both themes. */
+.more-tools h2, .more-tools a span { opacity: 1; color: var(--ink-2); }
